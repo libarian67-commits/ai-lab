@@ -4,19 +4,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freddy AI Lab</title>
+  <meta name="description"
+    content="AI follow-up systems that turn missed leads into booked appointments. Automate SMS, email, and reminders for your business." />
+  <title>Freddy AI Lab — AI Follow-Up Systems</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap"
     rel="stylesheet" />
 
   <style>
-    /* ── Design tokens (centralized theme) ── */
     :root {
       --bg-deep: #050508;
-      --bg-panel: rgba(12, 12, 18, 0.72);
+      --bg-panel: rgba(12, 12, 18, 0.78);
       --text-primary: #f4f4f6;
       --text-muted: #8b8b9a;
       --accent: #e11d2e;
@@ -29,7 +30,6 @@
       --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* ── Reset & base ── */
     *,
     *::before,
     *::after {
@@ -40,6 +40,22 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     body {
@@ -52,7 +68,6 @@
       overflow-x: hidden;
     }
 
-    /* ── Ambient background (depth + motion) ── */
     .bg-grid {
       position: fixed;
       inset: 0;
@@ -93,29 +108,65 @@
       }
     }
 
-    /* ── Layout shell ── */
     .page {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 0 1.5rem;
+      padding: 0 1.25rem;
     }
 
-    /* ── Navigation ── */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      z-index: 200;
+      padding: 0.75rem 1rem;
+      background: var(--accent);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 3px;
+    }
+
+    /* ── Nav ── */
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1.5rem 0;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
       border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 5, 8, 0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .logo {
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: 0.12em;
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-primary);
+      text-decoration: none;
+      flex-shrink: 0;
     }
 
     .logo span {
@@ -123,149 +174,300 @@
       text-shadow: 0 0 24px var(--accent-glow);
     }
 
-    .nav-tag {
+    .nav-links {
+      display: none;
+      list-style: none;
+      gap: 1.25rem;
+    }
+
+    .nav-links a {
       font-size: 0.75rem;
       font-weight: 500;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--transition);
     }
 
-    /* ── Hero ── */
-    .hero {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 2rem;
-      padding: 3rem 0 2.5rem;
-      text-align: center;
+    .nav-links a:hover {
+      color: var(--accent-bright);
     }
 
-    @media (min-width: 768px) {
-      .hero {
-        grid-template-columns: 1fr 1fr;
-        gap: 3rem;
-        text-align: left;
+    @media (min-width: 900px) {
+      .nav {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
         align-items: center;
-        padding: 6rem 0 5rem;
+      }
+
+      .nav-drawer {
+        position: static;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        padding: 0;
+        background: transparent;
+        border: none;
+        justify-self: center;
+      }
+
+      .nav-drawer .nav-links {
+        flex-direction: row;
+        gap: 1.25rem;
+      }
+
+      .nav-drawer .nav-links a {
+        border-bottom: none;
+        padding: 0;
+      }
+
+      .nav-links {
+        display: flex;
+      }
+
+      .nav-toggle {
+        display: none;
+      }
+
+      .nav-right {
+        justify-self: end;
       }
     }
 
-    .hero-badge {
+    .nav-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .nav-toggle-icon {
+      width: 18px;
+      height: 2px;
+      background: currentColor;
+      position: relative;
+      display: block;
+    }
+
+    .nav-toggle-icon::before,
+    .nav-toggle-icon::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 18px;
+      height: 2px;
+      background: currentColor;
+      transition: transform var(--transition);
+    }
+
+    .nav-toggle-icon::before {
+      top: -6px;
+    }
+
+    .nav-toggle-icon::after {
+      top: 6px;
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-toggle-icon {
+      background: transparent;
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-toggle-icon::before {
+      top: 0;
+      transform: rotate(45deg);
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-toggle-icon::after {
+      top: 0;
+      transform: rotate(-45deg);
+    }
+
+    .nav-drawer {
+      position: fixed;
+      top: 57px;
+      left: 0;
+      right: 0;
+      background: rgba(5, 5, 8, 0.98);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.25rem 1.25rem;
+      transform: translateY(-120%);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform var(--transition), opacity var(--transition), visibility var(--transition);
+    }
+
+    .nav-drawer.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nav-drawer .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav-drawer .nav-links a {
+      display: block;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+    }
+
+    .nav-drawer .nav-links li:last-child a {
+      border-bottom: none;
+    }
+
+    .nav-cta {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.65rem 1rem;
+      min-height: 44px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: rgba(225, 29, 46, 0.15);
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+
+    .nav-cta:hover {
+      box-shadow: 0 0 24px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    /* ── Shared section styles ── */
+    .section {
+      padding: 4rem 0;
+      scroll-margin-top: 5rem;
+    }
+
+    .section-label {
       display: inline-block;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 600;
       letter-spacing: 0.25em;
       text-transform: uppercase;
       color: var(--accent-bright);
-      border: 1px solid rgba(225, 29, 46, 0.4);
-      padding: 0.4rem 0.9rem;
-      border-radius: 999px;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 0 20px rgba(225, 29, 46, 0.15);
+      margin-bottom: 0.75rem;
     }
 
-    .hero h1 {
+    .section-title {
       font-family: var(--font-display);
-      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-size: clamp(1.5rem, 4vw, 2rem);
       font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: 0.02em;
+      line-height: 1.2;
       margin-bottom: 1rem;
     }
 
-    .hero h1 em {
-      font-style: normal;
-      color: var(--accent-bright);
-      text-shadow:
-        0 0 40px var(--accent-glow),
-        0 0 80px rgba(225, 29, 46, 0.25);
-    }
-
-    .hero-lead {
-      font-size: 1.125rem;
+    .section-lead {
       color: var(--text-muted);
-      max-width: 28rem;
+      max-width: 36rem;
       margin-bottom: 2rem;
     }
 
-    @media (min-width: 768px) {
-      .hero-lead {
-        margin-left: 0;
-        margin-right: 0;
-      }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
     }
 
-    .hero-cta {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-    }
-
-    @media (min-width: 768px) {
-      .hero-cta {
-        align-items: flex-start;
-      }
-    }
-
-    /* ── Animated ENTER button ── */
-    .btn-enter {
+    /* ── Buttons ── */
+    .btn {
       position: relative;
       font-family: var(--font-display);
-      font-size: 0.85rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      padding: 1rem 2.5rem;
-      border: 1px solid var(--accent);
+      padding: 0.9rem 1.75rem;
+      min-height: 44px;
       border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(225, 29, 46, 0.25) 0%, rgba(225, 29, 46, 0.08) 100%);
-      color: var(--text-primary);
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    body.nav-open {
       overflow: hidden;
-      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-      box-shadow:
-        0 0 24px rgba(225, 29, 46, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      border: 1px solid var(--accent);
+      background: linear-gradient(180deg, rgba(225, 29, 46, 0.3) 0%, rgba(225, 29, 46, 0.1) 100%);
+      color: var(--text-primary);
+      box-shadow: 0 0 24px rgba(225, 29, 46, 0.35);
+      overflow: hidden;
+    }
+
+    .btn-primary--pulse {
       animation: btn-pulse 2.5s ease-in-out infinite;
     }
 
-    .btn-enter::before {
+    .btn-primary--pulse::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%);
+      background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.1) 50%, transparent 60%);
       transform: translateX(-100%);
       animation: btn-shine 3.5s ease-in-out infinite;
     }
 
-    .btn-enter:hover {
+    .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
-      border-color: var(--accent-bright);
-      box-shadow:
-        0 0 40px var(--accent-glow),
-        0 8px 32px rgba(225, 29, 46, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 40px var(--accent-glow);
     }
 
-    .btn-enter:active {
-      transform: translateY(0);
+    .btn-ghost {
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(225, 29, 46, 0.4);
+      color: var(--accent-bright);
+    }
+
+    .btn-sm {
+      padding: 0.55rem 1rem;
+      font-size: 0.65rem;
     }
 
     @keyframes btn-pulse {
 
       0%,
       100% {
-        box-shadow:
-          0 0 24px rgba(225, 29, 46, 0.35),
-          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 24px rgba(225, 29, 46, 0.35);
       }
 
       50% {
-        box-shadow:
-          0 0 36px rgba(225, 29, 46, 0.55),
-          0 0 60px rgba(225, 29, 46, 0.2),
-          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 36px rgba(225, 29, 46, 0.55);
       }
     }
 
@@ -280,77 +482,116 @@
       }
     }
 
-    /* ── Status message ── */
-    #message {
-      min-height: 1.5rem;
-      font-family: var(--font-display);
-      font-size: 0.8rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--accent-bright);
-      text-shadow: 0 0 16px var(--accent-glow);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    #message.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ── Feature cards (professional sections) ── */
-    .features {
+    /* ── Hero ── */
+    .hero {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 1rem;
-      padding-bottom: 4rem;
+      gap: 2rem;
+      padding: 2.5rem 0 3rem;
+      text-align: center;
     }
 
-    @media (min-width: 640px) {
-      .features {
-        grid-template-columns: repeat(3, 1fr);
+    @media (min-width: 768px) {
+      .hero {
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 3rem;
+        text-align: left;
+        align-items: center;
+        padding: 4rem 0 5rem;
       }
     }
 
-    .feature-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      backdrop-filter: blur(12px);
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .feature-card:hover {
-      border-color: rgba(225, 29, 46, 0.25);
-      box-shadow: 0 0 24px rgba(225, 29, 46, 0.08);
-    }
-
-    .feature-card h3 {
-      font-family: var(--font-display);
-      font-size: 0.75rem;
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.65rem;
       font-weight: 600;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--accent-bright);
-      margin-bottom: 0.5rem;
+      border: 1px solid rgba(225, 29, 46, 0.4);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 20px rgba(225, 29, 46, 0.12);
     }
 
-    .feature-card p {
-      font-size: 0.9rem;
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent-bright);
+      text-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
       color: var(--text-muted);
+      max-width: 32rem;
+      margin: 0 auto 1.5rem;
     }
 
-    /* ── AI visual panel (hero right column / mobile stack) ── */
+    @media (min-width: 768px) {
+      .hero-lead {
+        margin: 0 0 1.5rem;
+      }
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .hero-stats {
+        justify-content: flex-start;
+      }
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--accent-bright);
+    }
+
+    .hero-stat span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    /* ── Hero visual ── */
     .hero-visual {
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       aspect-ratio: 1;
       width: 100%;
-      max-width: min(300px, 88vw);
+      max-width: min(300px, 90vw);
       margin: 0 auto;
       border-radius: var(--radius);
       border: 1px solid var(--border-subtle);
@@ -359,15 +600,9 @@
       overflow: hidden;
     }
 
-    @media (max-width: 767px) {
-      .hero-visual {
-        order: -1;
-      }
-    }
-
     @media (min-width: 768px) {
       .hero-visual {
-        max-width: 380px;
+        max-width: 360px;
       }
     }
 
@@ -384,7 +619,6 @@
       position: absolute;
       border-radius: 50%;
       border: 1px solid rgba(225, 29, 46, 0.35);
-      box-shadow: 0 0 20px rgba(225, 29, 46, 0.12);
     }
 
     .ai-ring--outer {
@@ -401,152 +635,464 @@
 
     .ai-ring--inner {
       inset: 28%;
-      border-color: rgba(225, 29, 46, 0.5);
       animation: ring-pulse 3s ease-in-out infinite;
     }
-
-    .ai-scan {
-      position: absolute;
-      left: 10%;
-      right: 10%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
-      box-shadow: 0 0 12px var(--accent-glow);
-      opacity: 0.6;
-      animation: scan-sweep 4s ease-in-out infinite;
-    }
-
-    .ai-nodes {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .ai-node {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-bright);
-      box-shadow: 0 0 10px var(--accent-glow);
-      animation: node-blink 2s ease-in-out infinite;
-    }
-
-    .ai-node:nth-child(1) { top: 12%; left: 50%; animation-delay: 0s; }
-    .ai-node:nth-child(2) { top: 28%; right: 14%; animation-delay: 0.4s; }
-    .ai-node:nth-child(3) { bottom: 28%; right: 14%; animation-delay: 0.8s; }
-    .ai-node:nth-child(4) { bottom: 12%; left: 50%; animation-delay: 1.2s; }
-    .ai-node:nth-child(5) { bottom: 28%; left: 14%; animation-delay: 1.6s; }
-    .ai-node:nth-child(6) { top: 28%; left: 14%; animation-delay: 2s; }
 
     .ai-core {
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 1.5rem;
+      padding: 1rem;
     }
 
     .ai-core-label {
-      display: block;
-      font-size: 0.55rem;
-      font-weight: 600;
-      letter-spacing: 0.35em;
+      font-size: 0.5rem;
+      letter-spacing: 0.3em;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
     }
 
     .ai-core-message {
       font-family: var(--font-display);
-      font-size: clamp(1rem, 4.2vw, 1.45rem);
+      font-size: clamp(0.9rem, 3.5vw, 1.2rem);
       font-weight: 600;
-      line-height: 1.45;
-      letter-spacing: 0.06em;
+      line-height: 1.4;
       color: var(--text-primary);
-      text-shadow:
-        0 0 30px var(--accent-glow),
-        0 0 60px rgba(225, 29, 46, 0.2);
-      animation: message-glow 2.5s ease-in-out infinite;
-    }
-
-    @media (max-width: 767px) {
-      .ai-core {
-        padding: 1rem;
-      }
-
-      .ai-core-label {
-        font-size: 0.5rem;
-        margin-bottom: 0.5rem;
-      }
-
-      .ai-node {
-        width: 5px;
-        height: 5px;
-      }
     }
 
     .ai-core-message em {
       display: block;
       font-style: normal;
-      font-size: 1.15em;
       color: var(--accent-bright);
-      margin-top: 0.15em;
+      text-shadow: 0 0 30px var(--accent-glow);
     }
 
-    .ai-core-pulse {
-      display: block;
-      width: 8px;
-      height: 8px;
-      margin: 1rem auto 0;
-      border-radius: 50%;
-      background: var(--accent-bright);
-      box-shadow: 0 0 16px var(--accent-glow);
-      animation: core-heartbeat 1.2s ease-in-out infinite;
+    .ai-funnel {
+      margin-top: 1rem;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .ai-funnel span {
+      color: var(--accent-bright);
     }
 
     @keyframes ring-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     @keyframes ring-spin-reverse {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
+      to {
+        transform: rotate(-360deg);
+      }
     }
 
     @keyframes ring-pulse {
-      0%, 100% { opacity: 0.5; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.02); }
+
+      0%,
+      100% {
+        opacity: 0.5;
+      }
+
+      50% {
+        opacity: 1;
+      }
     }
 
-    @keyframes scan-sweep {
-      0%, 100% { top: 18%; opacity: 0; }
-      10% { opacity: 0.7; }
-      50% { top: 78%; opacity: 0.7; }
-      60% { opacity: 0; }
+    /* ── Problem / Solution grids ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
 
-    @keyframes node-blink {
-      0%, 100% { opacity: 0.35; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.3); }
+    @media (min-width: 640px) {
+      .card-grid--2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .card-grid--3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
-    @keyframes message-glow {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.15); }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
     }
 
-    @keyframes core-heartbeat {
-      0%, 100% { transform: scale(1); opacity: 0.8; }
-      15% { transform: scale(1.35); opacity: 1; }
-      30% { transform: scale(1); opacity: 0.8; }
-      45% { transform: scale(1.2); opacity: 1; }
+    .card:hover {
+      border-color: rgba(225, 29, 46, 0.25);
+      box-shadow: 0 0 24px rgba(225, 29, 46, 0.08);
     }
 
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ── Solution steps ── */
+    .steps {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: rgba(225, 29, 46, 0.35);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Demo generator ── */
+    .demo-wrap {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .demo-wrap {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--text-primary);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .form-group select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23ff2d45' stroke-width='1.5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    .form-group select option {
+      background: #0c0c12;
+      color: var(--text-primary);
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .form-error {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--accent-bright);
+      margin-top: 0.35rem;
+    }
+
+    .form-group.is-invalid input,
+    .form-group.is-invalid textarea {
+      border-color: rgba(225, 29, 46, 0.6);
+    }
+
+    .form-group.is-invalid .form-error {
+      display: block;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: rgba(225, 29, 46, 0.5);
+      box-shadow: 0 0 0 3px rgba(225, 29, 46, 0.15);
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .demo-output-box {
+      min-height: 200px;
+      padding: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    .demo-output-box.has-content {
+      color: var(--text-primary);
+    }
+
+    .demo-output-box.is-loading {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    #demo-hint {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--accent-bright);
+      margin-top: 0.5rem;
+    }
+
+    #demo-hint.show {
+      display: block;
+    }
+
+    .demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .copy-feedback {
+      font-size: 0.75rem;
+      color: var(--accent-bright);
+      align-self: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .copy-feedback.show {
+      opacity: 1;
+    }
+
+    /* ── Pricing ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .pricing-grid {
+        grid-template-columns: repeat(3, 1fr);
+        align-items: stretch;
+      }
+    }
+
+    .price-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-card--featured {
+      border-color: rgba(225, 29, 46, 0.45);
+      box-shadow: 0 0 32px rgba(225, 29, 46, 0.15);
+    }
+
+    @media (max-width: 767px) {
+      .price-card--featured {
+        order: -1;
+      }
+    }
+
+    .price-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      background: rgba(225, 29, 46, 0.15);
+      border: 1px solid rgba(225, 29, 46, 0.35);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .price-card h3 {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .price-amount {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+      margin-bottom: 0.25rem;
+    }
+
+    .price-amount small {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .price-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .price-features {
+      list-style: none;
+      flex: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .price-features li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.35rem 0;
+      padding-left: 1.25rem;
+      position: relative;
+    }
+
+    .price-features li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-bright);
+    }
+
+    /* ── Contact ── */
+    .contact-grid {
+      display: grid;
+      gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .contact-grid {
+        grid-template-columns: 1fr 1.2fr;
+        align-items: start;
+      }
+    }
+
+    .contact-info p {
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .contact-info a {
+      color: var(--accent-bright);
+      text-decoration: none;
+    }
+
+    #form-success {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: rgba(225, 29, 46, 0.12);
+      border: 1px solid rgba(225, 29, 46, 0.3);
+      color: var(--accent-bright);
+      font-size: 0.9rem;
+    }
+
+    #form-success.show {
+      display: block;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 2rem 0 3rem;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--accent-bright);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 1.25rem;
+      margin-bottom: 1rem;
+      list-style: none;
+    }
+
+    .footer-nav a {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-links a.is-active {
+      color: var(--accent-bright);
+    }
   </style>
 </head>
 
 <body>
+
+  <a href="#main" class="skip-link">Skip to content</a>
 
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -554,71 +1100,490 @@
   <div class="page">
 
     <header class="nav">
-      <div class="logo">Freddy <span>AI</span> Lab</div>
-      <span class="nav-tag">Operator Systems</span>
+      <a href="#top" class="logo">Freddy <span>AI</span> Lab</a>
+      <div class="nav-drawer" id="nav-drawer">
+        <nav aria-label="Main">
+          <ul class="nav-links">
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#solution">Solution</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="nav-right">
+        <a href="#contact" class="nav-cta">Book a demo</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-drawer"
+          aria-label="Open menu">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+        </button>
+      </div>
     </header>
 
-    <main>
-      <section class="hero">
+    <main id="main">
+
+      <!-- HERO -->
+      <section class="hero" id="top">
         <div>
-          <span class="hero-badge">Now accepting operators</span>
-          <h1>Build the future with <em>intelligent systems</em></h1>
-          <p class="hero-lead">Beginning AI Operator Journey — deploy, monitor, and scale autonomous workflows from a single command surface.</p>
-          <div class="hero-cta">
-            <button class="btn-enter" type="button" onclick="showMessage()">Enter</button>
-            <div id="message" role="status" aria-live="polite"></div>
+          <span class="hero-badge">AI automation for service businesses</span>
+          <h1>AI Follow-Up Systems That Turn <em>Missed Leads Into Booked Appointments</em></h1>
+          <p class="hero-lead">We build automated SMS, email, and reminder workflows that respond in minutes—not
+            days—so your team stops chasing cold leads and starts closing.</p>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <strong>&lt; 2 min</strong>
+              <span>Avg. first response</span>
+            </div>
+            <div class="hero-stat">
+              <strong>24/7</strong>
+              <span>Follow-up coverage</span>
+            </div>
+            <div class="hero-stat">
+              <strong>3×</strong>
+              <span>More booked calls</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a href="#demo" class="btn btn-primary btn-primary--pulse">Try the generator</a>
+            <a href="#contact" class="btn btn-ghost">Book a free demo</a>
           </div>
         </div>
-        <div class="hero-visual" aria-label="AI core message">
+        <div class="hero-visual" aria-hidden="true">
           <div class="ai-visual">
-            <div class="ai-ring ai-ring--outer" aria-hidden="true"></div>
-            <div class="ai-ring ai-ring--mid" aria-hidden="true"></div>
-            <div class="ai-ring ai-ring--inner" aria-hidden="true"></div>
-            <div class="ai-scan" aria-hidden="true"></div>
-            <div class="ai-nodes" aria-hidden="true">
-              <span class="ai-node"></span>
-              <span class="ai-node"></span>
-              <span class="ai-node"></span>
-              <span class="ai-node"></span>
-              <span class="ai-node"></span>
-              <span class="ai-node"></span>
-            </div>
+            <div class="ai-ring ai-ring--outer"></div>
+            <div class="ai-ring ai-ring--mid"></div>
+            <div class="ai-ring ai-ring--inner"></div>
             <div class="ai-core">
-              <span class="ai-core-label">Neural output</span>
+              <div class="ai-core-label">Live pipeline</div>
               <p class="ai-core-message">
-                I
-                <em>cherish you</em>
+                Lead <em>→ Follow-up</em>
               </p>
-              <span class="ai-core-pulse" aria-hidden="true"></span>
+              <p class="ai-funnel">Missed <span>→</span> Nurture <span>→</span> Booked</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="features" aria-label="Capabilities">
-        <article class="feature-card">
-          <h3>Neural Ops</h3>
-          <p>Pipeline orchestration built for production-grade AI workloads.</p>
-        </article>
-        <article class="feature-card">
-          <h3>Real-time</h3>
-          <p>Sub-second inference monitoring with live system telemetry.</p>
-        </article>
-        <article class="feature-card">
-          <h3>Secure Core</h3>
-          <p>Enterprise-ready guardrails for models, data, and access control.</p>
-        </article>
+      <!-- PROBLEM -->
+      <section class="section" id="problem">
+        <span class="section-label">The problem</span>
+        <h2 class="section-title">Your leads go cold before anyone follows up</h2>
+        <p class="section-lead">Most businesses lose revenue not from bad offers—but from slow, inconsistent, or
+          nonexistent follow-up after the first touch.</p>
+        <div class="card-grid card-grid--2">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⏱</div>
+            <h3>Slow response times</h3>
+            <p>Leads who wait hours (or days) for a reply book with whoever answers first—usually your competitor.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">📉</div>
+            <h3>Leads slip through CRM cracks</h3>
+            <p>Form fills, DMs, and missed calls pile up. Staff get busy and hot prospects never hear back.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🔁</div>
+            <h3>Manual follow-up doesn't scale</h3>
+            <p>Copy-pasting texts and setting reminders works until volume doubles—and your team burns out.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">💸</div>
+            <h3>Ad spend wasted</h3>
+            <p>You're paying for clicks and calls that never convert because nobody nurtured them to a booking.</p>
+          </article>
+        </div>
       </section>
+
+      <!-- SOLUTION -->
+      <section class="section" id="solution">
+        <span class="section-label">The solution</span>
+        <h2 class="section-title">Automated follow-up that books while you work</h2>
+        <p class="section-lead">Freddy AI Lab installs AI follow-up systems tailored to your business—triggered by
+          real lead events, written in your voice, optimized to book.</p>
+        <div class="steps">
+          <article class="card">
+            <div class="step-num">01</div>
+            <h3>Capture every lead</h3>
+            <p>Connect forms, CRM, SMS, and calendar so no inquiry sits unanswered.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">02</div>
+            <h3>AI nurtures automatically</h3>
+            <p>Smart sequences send timed messages, handle objections, and push toward a booked slot.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">03</div>
+            <h3>You close warm appointments</h3>
+            <p>Your team steps in when leads are qualified and ready—not when they're ice cold.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section class="section" id="features">
+        <span class="section-label">Features</span>
+        <h2 class="section-title">Everything you need to recover lost revenue</h2>
+        <p class="section-lead">Production-ready automation—not generic chatbots stapled onto your site.</p>
+        <div class="card-grid card-grid--3">
+          <article class="card">
+            <h3>Instant SMS & email</h3>
+            <p>First touch within minutes of form submit, call, or DM—with your brand voice.</p>
+          </article>
+          <article class="card">
+            <h3>Smart sequences</h3>
+            <p>Multi-day nurture paths based on lead source, service type, and engagement.</p>
+          </article>
+          <article class="card">
+            <h3>Calendar booking</h3>
+            <p>Direct links and reminders that move leads from interest to confirmed appointment.</p>
+          </article>
+          <article class="card">
+            <h3>CRM sync</h3>
+            <p>Works with HubSpot, GoHighLevel, Google Sheets, and custom setups.</p>
+          </article>
+          <article class="card">
+            <h3>Human handoff</h3>
+            <p>AI escalates hot leads to your team with full conversation context.</p>
+          </article>
+          <article class="card">
+            <h3>Reporting dashboard</h3>
+            <p>Track response time, reply rates, and appointments booked from follow-up.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- DEMO -->
+      <section class="section" id="demo">
+        <span class="section-label">Live demo</span>
+        <h2 class="section-title">AI Follow-Up Generator</h2>
+        <p class="section-lead">See how your business could sound. Fill in the details and generate a sample message
+          instantly—no login required.</p>
+        <div class="demo-wrap panel" id="demo-form">
+          <div class="demo-form">
+            <div class="form-group">
+              <label for="business-type">Business type</label>
+              <input type="text" id="business-type" placeholder="e.g. dental clinic, roofing, med spa"
+                autocomplete="organization" />
+              <p class="form-hint">What industry or service do you offer?</p>
+            </div>
+            <div class="form-group">
+              <label for="situation">Customer situation</label>
+              <input type="text" id="situation"
+                placeholder="e.g. filled out form but didn't book, asked about pricing" />
+              <p class="form-hint">What did the lead do (or not do) before going quiet?</p>
+            </div>
+            <div class="form-group">
+              <label for="tone">Tone</label>
+              <select id="tone">
+                <option value="professional">Professional</option>
+                <option value="friendly">Friendly</option>
+                <option value="urgent">Urgent</option>
+                <option value="casual">Casual</option>
+              </select>
+            </div>
+            <p id="demo-hint" role="alert">Add a business type or situation for a more tailored message.</p>
+            <div class="demo-actions">
+              <button type="button" class="btn btn-primary" id="btn-generate">Generate follow-up</button>
+            </div>
+          </div>
+          <div class="demo-output-wrap">
+            <div class="form-group">
+              <label for="demo-output">Generated message</label>
+              <div id="demo-output" class="demo-output-box" role="status" aria-live="polite"
+                aria-busy="false">Your follow-up message will appear here…</div>
+            </div>
+            <div class="demo-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy" disabled>Copy message</button>
+              <span class="copy-feedback" id="copy-feedback" aria-live="polite">Copied!</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section class="section" id="pricing">
+        <span class="section-label">Pricing</span>
+        <h2 class="section-title">Plans that scale with your pipeline</h2>
+        <p class="section-lead">Setup + monthly automation. Custom enterprise builds available on request.</p>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <h3>Starter</h3>
+            <p class="price-amount">$497 <small>/mo</small></p>
+            <p class="price-desc">For solo operators and small teams getting started with AI follow-up.</p>
+            <ul class="price-features">
+              <li>1 automation workflow</li>
+              <li>SMS + email sequences</li>
+              <li>Up to 500 leads/mo</li>
+              <li>Basic reporting</li>
+              <li>Email support</li>
+            </ul>
+            <a href="#contact" class="btn btn-ghost">Get started</a>
+          </article>
+          <article class="price-card price-card--featured">
+            <span class="price-badge">Most popular</span>
+            <h3>Growth</h3>
+            <p class="price-amount">$997 <small>/mo</small></p>
+            <p class="price-desc">Most popular—full follow-up system with CRM sync and booking flows.</p>
+            <ul class="price-features">
+              <li>3 automation workflows</li>
+              <li>CRM + calendar integration</li>
+              <li>Up to 2,000 leads/mo</li>
+              <li>Human handoff alerts</li>
+              <li>Priority support</li>
+            </ul>
+            <a href="#contact" class="btn btn-primary">Book a demo</a>
+          </article>
+          <article class="price-card">
+            <h3>Enterprise</h3>
+            <p class="price-amount">Custom</p>
+            <p class="price-desc">Multi-location brands and high-volume teams with complex pipelines.</p>
+            <ul class="price-features">
+              <li>Unlimited workflows</li>
+              <li>Custom AI training</li>
+              <li>Dedicated account manager</li>
+              <li>SLA + onboarding</li>
+              <li>API access</li>
+            </ul>
+            <a href="#contact" class="btn btn-ghost">Contact sales</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="section" id="contact">
+        <span class="section-label">Contact</span>
+        <h2 class="section-title">Book your free strategy demo</h2>
+        <p class="section-lead">Tell us about your business. We'll map your follow-up gaps and show you a live build
+          plan—no pressure.</p>
+        <div class="contact-grid">
+          <div class="contact-info">
+            <p><strong>What you'll get:</strong> a 30-minute walkthrough of how AI follow-up fits your sales process,
+              plus sample messages for your niche.</p>
+            <p>Email: <a href="mailto:hello@freddyailab.com">hello@freddyailab.com</a></p>
+            <p>Typical setup time: <strong>7–14 days</strong> from kickoff to live automation.</p>
+          </div>
+          <form class="panel" id="contact-form" novalidate>
+            <div class="form-group" id="name-group">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" required placeholder="Your name" autocomplete="name" />
+              <span class="form-error">Please enter your name.</span>
+            </div>
+            <div class="form-group" id="email-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required placeholder="you@company.com"
+                autocomplete="email" />
+              <span class="form-error">Please enter a valid email.</span>
+            </div>
+            <div class="form-group">
+              <label for="business">Business name</label>
+              <input type="text" id="business" name="business" placeholder="Your company" />
+            </div>
+            <div class="form-group">
+              <label for="message">What are you looking to automate?</label>
+              <textarea id="message" name="message" placeholder="e.g. form leads, missed calls, no-shows…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Request demo</button>
+            <p id="form-success" role="status">Thanks! We'll be in touch within 1 business day.</p>
+          </form>
+        </div>
+      </section>
+
     </main>
+
+    <footer class="footer">
+      <ul class="footer-nav">
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <p>© 2026 Freddy AI Lab · AI Follow-Up Systems</p>
+      <p style="margin-top:0.5rem"><a href="#top">Back to top</a></p>
+    </footer>
 
   </div>
 
   <script>
-    function showMessage() {
-      const el = document.getElementById("message");
-      el.textContent = "AI systems activated.";
-      el.classList.add("visible");
+    const toneOpeners = {
+      professional: "Hi there — I'm following up regarding your recent inquiry.",
+      friendly: "Hey! Just wanted to check in — hope you're having a great day.",
+      urgent: "Hi — spots are filling quickly and I didn't want you to miss out.",
+      casual: "Hey! Quick note from our team."
+    };
+
+    const toneClosers = {
+      professional: "Would you be available for a brief call this week? Reply with a time that works.",
+      friendly: "Would love to help you get scheduled — reply with a day that works best!",
+      urgent: "Reply YES and I'll hold a slot for you in the next 48 hours.",
+      casual: "Shoot me a reply if you want to grab a time — easy peasy."
+    };
+
+    const navToggle = document.getElementById("nav-toggle");
+    const navDrawer = document.getElementById("nav-drawer");
+
+    function closeNav() {
+      navDrawer.classList.remove("is-open");
+      document.body.classList.remove("nav-open");
+      navToggle.setAttribute("aria-expanded", "false");
+      navToggle.setAttribute("aria-label", "Open menu");
     }
+
+    navToggle.addEventListener("click", () => {
+      const open = navDrawer.classList.toggle("is-open");
+      document.body.classList.toggle("nav-open", open);
+      navToggle.setAttribute("aria-expanded", open);
+      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+
+    navDrawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeNav);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeNav();
+    });
+
+    const sections = document.querySelectorAll("section[id]");
+    const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navAnchors.forEach((a) => {
+            a.classList.toggle("is-active", a.getAttribute("href") === `#${entry.target.id}`);
+          });
+        });
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: 0 }
+    );
+    sections.forEach((s) => observer.observe(s));
+
+    function generateFollowUp() {
+      const businessInput = document.getElementById("business-type");
+      const situationInput = document.getElementById("situation");
+      const business = businessInput.value.trim() || "your business";
+      const situation = situationInput.value.trim() || "your recent inquiry";
+      const tone = document.getElementById("tone").value;
+      const output = document.getElementById("demo-output");
+      const copyBtn = document.getElementById("btn-copy");
+      const generateBtn = document.getElementById("btn-generate");
+      const demoHint = document.getElementById("demo-hint");
+
+      if (!businessInput.value.trim() && !situationInput.value.trim()) {
+        demoHint.classList.add("show");
+        businessInput.focus();
+        return;
+      }
+      demoHint.classList.remove("show");
+
+      generateBtn.disabled = true;
+      output.setAttribute("aria-busy", "true");
+      output.classList.add("is-loading");
+      output.textContent = "Generating your follow-up…";
+
+      setTimeout(() => {
+        const opener = toneOpeners[tone];
+        const closer = toneClosers[tone];
+        const message = `${opener}
+
+I noticed ${situation} at ${business}. Many of our clients had the same question before booking — and we're here to make it simple.
+
+Here's what we can do next:
+• Answer any questions you still have
+• Share availability for a quick consultation
+• Make sure you get the right service, not a generic pitch
+
+${closer}
+
+— ${business} (via Freddy AI Lab automation)`;
+
+        output.textContent = message;
+        output.classList.remove("is-loading");
+        output.classList.add("has-content");
+        output.setAttribute("aria-busy", "false");
+        copyBtn.disabled = false;
+        generateBtn.disabled = false;
+        output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 400);
+    }
+
+    function copyFollowUp() {
+      const text = document.getElementById("demo-output").textContent;
+      if (!text || text.includes("will appear here") || text.includes("Generating")) return;
+
+      const onSuccess = () => {
+        const feedback = document.getElementById("copy-feedback");
+        feedback.classList.add("show");
+        setTimeout(() => feedback.classList.remove("show"), 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+
+      function fallbackCopy() {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onSuccess();
+        } catch (err) {
+          alert("Copy failed — please select the text manually.");
+        }
+        document.body.removeChild(ta);
+      }
+    }
+
+    document.getElementById("btn-generate").addEventListener("click", generateFollowUp);
+    document.getElementById("btn-copy").addEventListener("click", copyFollowUp);
+
+    document.getElementById("demo-form").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        generateFollowUp();
+      }
+    });
+
+    const contactForm = document.getElementById("contact-form");
+    const formSuccess = document.getElementById("form-success");
+
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameGroup = document.getElementById("name-group");
+      const emailGroup = document.getElementById("email-group");
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      nameGroup.classList.toggle("is-invalid", !name);
+      emailGroup.classList.toggle("is-invalid", !emailValid);
+
+      if (!name || !emailValid) {
+        if (!name) document.getElementById("name").focus();
+        else document.getElementById("email").focus();
+        return;
+      }
+
+      formSuccess.classList.add("show");
+      contactForm.reset();
+      formSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    contactForm.addEventListener("input", () => {
+      formSuccess.classList.remove("show");
+      document.getElementById("name-group").classList.remove("is-invalid");
+      document.getElementById("email-group").classList.remove("is-invalid");
+    });
   </script>
 
 </body>
