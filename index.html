@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freddy AI Lab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ── Design tokens (centralized theme) ── */
+    :root {
+      --bg-deep: #050508;
+      --bg-panel: rgba(12, 12, 18, 0.72);
+      --text-primary: #f4f4f6;
+      --text-muted: #8b8b9a;
+      --accent: #e11d2e;
+      --accent-bright: #ff2d45;
+      --accent-glow: rgba(225, 29, 46, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --font-display: "Orbitron", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, sans-serif;
+      --radius: 12px;
+      --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Reset & base ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background (depth + motion) ── */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(225, 29, 46, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(225, 29, 46, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 20%, transparent 75%);
+    }
+
+    .bg-glow {
+      position: fixed;
+      z-index: -1;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: pulse-glow 6s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        opacity: 0.25;
+        transform: translateX(-50%) scale(1);
+      }
+
+      50% {
+        opacity: 0.45;
+        transform: translateX(-50%) scale(1.08);
+      }
+    }
+
+    /* ── Layout shell ── */
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ── Navigation ── */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .logo span {
+      color: var(--accent-bright);
+      text-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .nav-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 3rem 0 2.5rem;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        text-align: left;
+        align-items: center;
+        padding: 6rem 0 5rem;
+      }
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      border: 1px solid rgba(225, 29, 46, 0.4);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 0 20px rgba(225, 29, 46, 0.15);
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent-bright);
+      text-shadow:
+        0 0 40px var(--accent-glow),
+        0 0 80px rgba(225, 29, 46, 0.25);
+    }
+
+    .hero-lead {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 28rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .hero-lead {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .hero-cta {
+        align-items: flex-start;
+      }
+    }
+
+    /* ── Animated ENTER button ── */
+    .btn-enter {
+      position: relative;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(225, 29, 46, 0.25) 0%, rgba(225, 29, 46, 0.08) 100%);
+      color: var(--text-primary);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      box-shadow:
+        0 0 24px rgba(225, 29, 46, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: btn-pulse 2.5s ease-in-out infinite;
+    }
+
+    .btn-enter::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%);
+      transform: translateX(-100%);
+      animation: btn-shine 3.5s ease-in-out infinite;
+    }
+
+    .btn-enter:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-bright);
+      box-shadow:
+        0 0 40px var(--accent-glow),
+        0 8px 32px rgba(225, 29, 46, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-enter:active {
+      transform: translateY(0);
+    }
+
+    @keyframes btn-pulse {
+
+      0%,
+      100% {
+        box-shadow:
+          0 0 24px rgba(225, 29, 46, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      50% {
+        box-shadow:
+          0 0 36px rgba(225, 29, 46, 0.55),
+          0 0 60px rgba(225, 29, 46, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    @keyframes btn-shine {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      40%,
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    /* ── Status message ── */
+    #message {
+      min-height: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      text-shadow: 0 0 16px var(--accent-glow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #message.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Feature cards (professional sections) ── */
+    .features {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding-bottom: 4rem;
+    }
+
+    @media (min-width: 640px) {
+      .features {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .feature-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .feature-card:hover {
+      border-color: rgba(225, 29, 46, 0.25);
+      box-shadow: 0 0 24px rgba(225, 29, 46, 0.08);
+    }
+
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ── AI visual panel (hero right column / mobile stack) ── */
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      aspect-ratio: 1;
+      width: 100%;
+      max-width: min(300px, 88vw);
+      margin: 0 auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 767px) {
+      .hero-visual {
+        order: -1;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .hero-visual {
+        max-width: 380px;
+      }
+    }
+
+    .ai-visual {
+      position: relative;
+      width: 88%;
+      height: 88%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(225, 29, 46, 0.35);
+      box-shadow: 0 0 20px rgba(225, 29, 46, 0.12);
+    }
+
+    .ai-ring--outer {
+      inset: 4%;
+      animation: ring-spin 18s linear infinite;
+    }
+
+    .ai-ring--mid {
+      inset: 16%;
+      border-style: dashed;
+      opacity: 0.7;
+      animation: ring-spin-reverse 14s linear infinite;
+    }
+
+    .ai-ring--inner {
+      inset: 28%;
+      border-color: rgba(225, 29, 46, 0.5);
+      animation: ring-pulse 3s ease-in-out infinite;
+    }
+
+    .ai-scan {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      opacity: 0.6;
+      animation: scan-sweep 4s ease-in-out infinite;
+    }
+
+    .ai-nodes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .ai-node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-glow);
+      animation: node-blink 2s ease-in-out infinite;
+    }
+
+    .ai-node:nth-child(1) { top: 12%; left: 50%; animation-delay: 0s; }
+    .ai-node:nth-child(2) { top: 28%; right: 14%; animation-delay: 0.4s; }
+    .ai-node:nth-child(3) { bottom: 28%; right: 14%; animation-delay: 0.8s; }
+    .ai-node:nth-child(4) { bottom: 12%; left: 50%; animation-delay: 1.2s; }
+    .ai-node:nth-child(5) { bottom: 28%; left: 14%; animation-delay: 1.6s; }
+    .ai-node:nth-child(6) { top: 28%; left: 14%; animation-delay: 2s; }
+
+    .ai-core {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .ai-core-label {
+      display: block;
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .ai-core-message {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 4.2vw, 1.45rem);
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      text-shadow:
+        0 0 30px var(--accent-glow),
+        0 0 60px rgba(225, 29, 46, 0.2);
+      animation: message-glow 2.5s ease-in-out infinite;
+    }
+
+    @media (max-width: 767px) {
+      .ai-core {
+        padding: 1rem;
+      }
+
+      .ai-core-label {
+        font-size: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .ai-node {
+        width: 5px;
+        height: 5px;
+      }
+    }
+
+    .ai-core-message em {
+      display: block;
+      font-style: normal;
+      font-size: 1.15em;
+      color: var(--accent-bright);
+      margin-top: 0.15em;
+    }
+
+    .ai-core-pulse {
+      display: block;
+      width: 8px;
+      height: 8px;
+      margin: 1rem auto 0;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 16px var(--accent-glow);
+      animation: core-heartbeat 1.2s ease-in-out infinite;
+    }
+
+    @keyframes ring-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ring-spin-reverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes ring-pulse {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    @keyframes scan-sweep {
+      0%, 100% { top: 18%; opacity: 0; }
+      10% { opacity: 0.7; }
+      50% { top: 78%; opacity: 0.7; }
+      60% { opacity: 0; }
+    }
+
+    @keyframes node-blink {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    @keyframes message-glow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.15); }
+    }
+
+    @keyframes core-heartbeat {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      15% { transform: scale(1.35); opacity: 1; }
+      30% { transform: scale(1); opacity: 0.8; }
+      45% { transform: scale(1.2); opacity: 1; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="page">
+
+    <header class="nav">
+      <div class="logo">Freddy <span>AI</span> Lab</div>
+      <span class="nav-tag">Operator Systems</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="hero-badge">Now accepting operators</span>
+          <h1>Build the future with <em>intelligent systems</em></h1>
+          <p class="hero-lead">Beginning AI Operator Journey — deploy, monitor, and scale autonomous workflows from a single command surface.</p>
+          <div class="hero-cta">
+            <button class="btn-enter" type="button" onclick="showMessage()">Enter</button>
+            <div id="message" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="AI core message">
+          <div class="ai-visual">
+            <div class="ai-ring ai-ring--outer" aria-hidden="true"></div>
+            <div class="ai-ring ai-ring--mid" aria-hidden="true"></div>
+            <div class="ai-ring ai-ring--inner" aria-hidden="true"></div>
+            <div class="ai-scan" aria-hidden="true"></div>
+            <div class="ai-nodes" aria-hidden="true">
+              <span class="ai-node"></span>
+              <span class="ai-node"></span>
+              <span class="ai-node"></span>
+              <span class="ai-node"></span>
+              <span class="ai-node"></span>
+              <span class="ai-node"></span>
+            </div>
+            <div class="ai-core">
+              <span class="ai-core-label">Neural output</span>
+              <p class="ai-core-message">
+                I
+                <em>cherish you</em>
+              </p>
+              <span class="ai-core-pulse" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features" aria-label="Capabilities">
+        <article class="feature-card">
+          <h3>Neural Ops</h3>
+          <p>Pipeline orchestration built for production-grade AI workloads.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Real-time</h3>
+          <p>Sub-second inference monitoring with live system telemetry.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Secure Core</h3>
+          <p>Enterprise-ready guardrails for models, data, and access control.</p>
+        </article>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    function showMessage() {
+      const el = document.getElementById("message");
+      el.textContent = "AI systems activated.";
+      el.classList.add("visible");
+    }
+  </script>
+
+</body>
+
+</html>
